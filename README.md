@@ -2,7 +2,9 @@
 
 **Uma fila de 600 livros. Leia o primeiro número que ainda estiver em aberto.**
 
-[**Marcar livros lidos**](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1)　·　[**Ver a fila com as 600 perguntas**](LISTA.md)　·　[**Baixar o painel**](https://github.com/antoniomoraes85/Leitura-de-Livros/raw/refs/heads/main/index.html)
+[**Abrir o painel interativo**](https://estante-leituras-600.longgala1024.chatgpt.site)　·　[Ver a fila e as 600 perguntas](LISTA.md)　·　[Lista pública de controle](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1)
+
+O painel é privado. No celular, abra o link no navegador e, se solicitado, entre na conta do ChatGPT que criou o painel. Não é preciso baixar arquivos.
 
 > **001　A morte de Ivan Ilitch**　·　Lev Tolstói
 >
@@ -12,11 +14,11 @@
 
 ## Como acompanhar
 
-1. Abra a [lista de controle](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1) com a conta do GitHub que administra o repositório. Marque o que já leu. O primeiro título sem marcação é o próximo.
-2. Consulte a [pergunta do livro](LISTA.md). Antes de encerrar a sessão, escreva de memória uma ideia e o ponto de retomada.
-3. Ao terminar a obra, marque sua caixa. Mantenha a lista aberta para as próximas leituras.
+1. Em **Hoje**, continue o primeiro livro em aberto. Para registrar obras já lidas, procure cada uma em **Fila**, abra a ficha e toque em **Já li antes**.
+2. Ao parar, toque em **Registrar sessão**. Basta informar a última página lida. Se quiser, acrescente os minutos, uma ideia e o ponto de retomada. Toque em **Salvar sessão**.
+3. Ao terminar, toque em **Concluir livro** e confirme. A tela **Hoje** mostra a próxima obra da sequência.
 
-**Privacidade.** As marcações no GitHub são públicas. Para manter o histórico particular, use apenas o painel local. Ele também pode importar as marcações públicas sem enviar anotações.
+**Privacidade** — O histórico fica no navegador e não sincroniza entre dispositivos. As marcações feitas na [lista do GitHub](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1) são públicas. A tela **Dados** permite importar essas conclusões. O painel não envia suas anotações ou seu progresso ao GitHub.
 
 ## O começo da fila
 
@@ -39,7 +41,7 @@
 
 ## Painel pessoal
 
-Baixe o [arquivo HTML](https://github.com/antoniomoraes85/Leitura-de-Livros/raw/refs/heads/main/index.html) e abra-o em um navegador atualizado. Se aparecer o código, use o botão de download na [página do arquivo](index.html). Não precisa instalar pacotes nem criar conta. Para ler pelo aplicativo do GitHub no celular, use diretamente a [lista de controle](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1).
+**Já usava a versão baixada?** Abra a versão anterior no navegador em que fez os registros e escolha **Dados → Exportar JSON**. No [painel online](https://estante-leituras-600.longgala1024.chatgpt.site), use **Dados → Restaurar** e selecione o arquivo. Confira as quantidades antes de confirmar. A restauração substitui os dados do destino.
 
 | Tela | Para que serve |
 |---|---|
@@ -48,7 +50,9 @@ Baixe o [arquivo HTML](https://github.com/antoniomoraes85/Leitura-de-Livros/raw/
 | Caderno | Pesquisar notas e corrigir registros de sessões. |
 | Dados | Ajustar a meta, importar marcações públicas, exportar e restaurar o histórico particular. |
 
-O painel funciona sem conexão, salvo a consulta opcional ao GitHub. O progresso local depende do navegador e do endereço do arquivo. **Exporte o JSON antes de trocar de aparelho, renomear o arquivo, atualizar o painel ou limpar dados.** O arquivo de cópia contém notas em texto aberto.
+**Uso offline** — [Baixe o arquivo HTML](https://github.com/antoniomoraes85/Leitura-de-Livros/raw/refs/heads/main/index.html) e abra a cópia no navegador. Para baixar se aparecer o código, use o botão de download na [página do arquivo](index.html). Apenas a importação do GitHub precisa de conexão nessa versão.
+
+**Faça uma cópia em Dados antes de trocar de navegador ou aparelho, mover o arquivo ou limpar dados.** A versão online e a baixada guardam históricos separados. O JSON contém notas em texto aberto. Guarde-o fora do repositório.
 
 ## Manutenção
 

@@ -33,7 +33,7 @@ h1{font-size:clamp(32px,4.3vw,54px)}
 h2{font-size:29px}
 h3{font-size:23px}
 .small,small,footer{font-size:14px;color:var(--muted)}
-.eyebrow{font:700 11px/1.5 system-ui;letter-spacing:1.8px;text-transform:uppercase;color:var(--copper)}
+.eyebrow{font:700 12px/1.5 system-ui;letter-spacing:1.8px;text-transform:uppercase;color:var(--copper)}
 .strip,.box{background:#fffefa;border:1px solid var(--rule);border-radius:16px}
 .strip{padding:15px 25px;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:26px;margin:24px 0}
 .metric{display:flex;flex-direction:column;justify-content:center;gap:3px}
@@ -66,12 +66,15 @@ small{display:block}
 .tag{font-size:12px;color:#22584c;background:#e0eee3;border-radius:15px;padding:5px 10px;font-weight:600}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 10px}
 .tools input{flex:1;min-width:min(230px,100%)}
-.tools select{min-width:105px;flex:auto}
+.tools select{min-width:105px;flex:auto;appearance:none;padding-right:36px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23133b38' stroke-width='1.8' d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
 .stack{display:grid;gap:14px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:0}
 input,select,textarea{font-size:16px;font-weight:400;min-width:0}
 textarea{resize:vertical;min-height:96px;width:100%}
-dialog{color:var(--ink);background:var(--paper);padding:25px;border:none;border-radius:18px;width:min(535px,96vw);max-height:92dvh;overflow-wrap:anywhere}
+dialog{color:var(--ink);background:var(--paper);padding:25px;border:none;border-radius:18px;width:min(535px,96vw);max-height:92vh;max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
+dialog:not([open]){display:none}
+body.modal-open{overflow:hidden}
+body.modal-open dialog[open]{display:block;position:fixed;inset:0;margin:auto;z-index:20;height:fit-content;box-shadow:0 0 0 150vmax #0a2424aa}
 dialog::backdrop{background:#0a2424aa}
 .close{padding:6px 12px;border-radius:50%;font-size:20px}
 .note{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -84,7 +87,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule);flex-wrap:wrap}
 [hidden]{display:none!important}
 @media(max-width:710px){
  .bar{flex-direction:column;gap:8px;padding:12px 0}.brand{font-size:25px}
- nav{width:100%;justify-content:space-between}nav button{padding:10px 12px}
+ nav{width:100%;justify-content:space-between}nav button{padding:10px clamp(5px,2.5vw,12px)}
  main{padding:18px 0}.hero{grid-template-columns:1fr}.cover{min-height:168px}
  .book{width:96px;padding:12px 6px 8px 13px}.book b{font-size:12px}.book em{font-size:6px}
  .book:before{left:5px}.cover:before{width:205px}.cover:after{width:274px}
@@ -96,6 +99,22 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule);flex-wrap:wrap}
  .small,small{font-size:13px}.section{margin:22px 0 10px}h2{font-size:24px}
  dialog{padding:18px}.flex{gap:8px}.no{font-size:13px}
 }
+
+.metric,.grid>*,.stack>*,.info>*,.tools>*{min-width:0}
+.stack{grid-template-columns:minmax(0,1fr)}
+dialog .grid{gap:12px}
+dialog form>button[type="submit"]{position:sticky;bottom:0;min-height:44px;box-shadow:0 4px 0 var(--paper)}
+@media(max-width:450px){
+ .info{padding:18px}
+ .actions button{min-height:44px}
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr}
+ .hero .actions button:first-child{grid-column:1/-1}
+ .hero .actions button{padding-inline:8px}
+ .section{gap:5px}.section .link{padding-inline:2px}
+ dialog{padding:16px}
+ dialog .stack{gap:10px}
+ dialog input,dialog textarea{width:100%;padding:9px}
+}
 </style>
 </head>
 <body>
@@ -104,8 +123,14 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule);flex-wrap:wrap}
 <nav aria-label="Navegação"><button data-tab="hoje">Hoje</button><button data-tab="fila">Fila</button><button data-tab="caderno">Caderno</button><button data-tab="dados">Dados</button></nav>
 </div></header>
 <div id="warning" role="alert" class="wrap" hidden></div>
-<main class="wrap" id="view"></main>
-<footer class="wrap"><span>Estante pessoal · Dados neste navegador</span><a href="https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1" target="_blank" rel="noreferrer">Lista pública no GitHub ↗</a></footer>
+<main class="wrap" id="view">
+  <section class="box stack">
+    <h1>Estante de leituras</h1>
+    <p>Se o painel não abrir, use o Chrome, Safari ou Firefox com JavaScript ativado. Alguns visualizadores de arquivos mostram apenas o texto.</p>
+    <p><a href="https://github.com/antoniomoraes85/Leitura-de-Livros#readme" target="_blank" rel="noreferrer">Ver opções de acesso</a></p>
+  </section>
+</main>
+<footer class="wrap"><span>Estante pessoal · Dados neste navegador</span><a href="https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1" target="_blank" rel="noreferrer">Lista pública no GitHub</a></footer>
 <dialog id="modal" aria-labelledby="heading"></dialog>
 <div class="notice" id="notice" role="status" hidden></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -118,7 +143,7 @@ const view = one("#view"), modal = one("#modal"), key = "estante.ordem.v1";
 const issue = "https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1";
 const byId = n => books[n-1];
 const pad = n => String(n).padStart(3,"0");
-const safe = x => String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const safe = x => String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const fold = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,0), String(d.getDate()).padStart(2,0)].join("-");
 const today = () => iso(new Date());
@@ -126,6 +151,11 @@ const fmt = d => d.split("-").reverse().join("/");
 const validDay = d => typeof d==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d<=today() && iso(new Date(d+"T12:00:00"))===d;
 const duration = m => m>=60 ? Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"min" : m+" min";
 const btn = (text,action,n="",cls="") => `<button class="${cls}" data-action="${action}" data-n="${n}" type="button">${text}</button>`;
+// Alguns leitores de HTML no celular não implementam o elemento dialog.
+function closeBox(){
+  if(typeof modal.close==="function") modal.close();
+  else {modal.removeAttribute("open");document.body.classList.remove("modal-open")}
+}
 let tab="hoje", query="", filter="Todos", topic="", limit=30, noteQuery="", noticeTimer;
 let state={v:1,done:{},logs:[],reviews:{},goal:30};
 let saved="", writable=true;
@@ -165,13 +195,18 @@ function save(message){
   }catch{
     writable=false;warning("O armazenamento mudou em outra aba ou está indisponível. Exporte seus dados antes de fechar.");
   }
-  modal.close();render();toast(writable?message:"Alteração só nesta aba. Exporte uma cópia em Dados.");
+  closeBox();render();toast(writable?message:"Alteração só nesta aba. Exporte uma cópia em Dados.");
 }
 function openBox(title,html,submit){
   modal.innerHTML=`<form class="stack"><div class="flex"><h2 id="heading">${safe(title)}</h2>${btn("×","close","","close")}</div>${html}</form>`;
   modal.querySelector(".close").setAttribute("aria-label","Fechar");
   modal.querySelector("form").onsubmit=e=>{e.preventDefault();if(submit)submit(new FormData(e.currentTarget))};
-  if(!modal.open)modal.showModal();
+  if(typeof modal.showModal==="function"){
+    if(!modal.open)modal.showModal();
+  }else{
+    document.body.classList.add("modal-open");
+    modal.setAttribute("open","");modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+  }
   modal.scrollTop=0;
 }
 const submitBtn=t=>`<button type="submit" class="primary">${t}</button>`;
@@ -179,7 +214,7 @@ function line([n,t,a,k]){
   const tag=state.done[n]?"Lido":current()?.[0]===n?"Agora":"";
   return `<button class="line" data-action="detail" data-n="${n}"><span class="no">${pad(n)}</span>
   <span class="grow"><b>${safe(t)}</b><small>${safe(a)} · ${safe(k)}</small></span>
-  ${tag?`<span class="tag">${tag}</span>`:""}<span aria-hidden="true">›</span></button>`;
+  ${tag?`<span class="tag">${tag}</span>`:""}</button>`;
 }
 function cover(n,t,a){
   const ink=["#b4472c","#25588a","#6a465d","#88612c","#226568"][(n-1)%5];
@@ -213,7 +248,7 @@ function home(){
   let hero="<div class='box'><h1>Fila concluída</h1>Consulte o caderno e exporte seu histórico antes de ampliar a lista.</div>";
   if(active){
     const [n,t,a,k,q]=active;
-    const logs=historyOf(n).filter(x=>!x.summary),recent=logs.at(-1),page=logs.findLast(x=>x.p>0),lastTotal=page?.total||0;
+    const logs=historyOf(n).filter(x=>!x.summary),recent=logs[logs.length-1],page=logs.slice().reverse().find(x=>x.p>0),lastTotal=page?.total||0;
     const pages=page?`<div class="small">Última página lida · <b>${page.p}</b>${lastTotal?" de "+lastTotal:""}
     ${lastTotal?`<progress aria-label="Progresso no livro" value="${page.p}" max="${lastTotal}"></progress>`:""}</div>`:"";
     hero=`<article class="hero" style="border:1px solid var(--rule);border-radius:18px;background:#fffefa">
@@ -231,7 +266,7 @@ function home(){
     <div class="metric"><small>Tempo acumulado</small><strong>${duration(total)}</strong></div>
     <div class="metric"><small>Sessões</small><strong>${state.logs.filter(x=>!x.summary).length}</strong></div></section>
     ${due.length?`<div class="section"><h2>Para recordar</h2><small>${due.length} pendente(s)</small></div>`+due.slice(0,3).map(([d,n,g])=>`<article class="box stack"><b>${safe(byId(n)[1])} · ${fmt(d)}</b>${safe(byId(n)[4])}<div class="actions">${btn("Revisar de memória","review",n,"primary")}</div></article>`).join(""):""}
-    <div class="section"><h2>Na sequência</h2>${btn("Ver fila completa →","queue","","link")}</div>${next.map(line).join("")}`;
+    <div class="section"><h2>Na sequência</h2>${btn("Ver fila completa","queue","","link")}</div>${next.map(line).join("")}`;
 }
 function queue(){
   view.innerHTML=`<h1>Fila de leitura</h1><div class="tools"><input id="search" type="search" aria-label="Buscar" placeholder="Nº, título ou autor" value="${safe(query)}">
@@ -275,10 +310,10 @@ function detail(n){
     ${pos?`<small>Na sequência · ${safe(pos[1])}</small>`:""}${historyOf(n).reverse().map(noteCard).join("")}`);
 }
 function session(n,i=-1){
-  const last=historyOf(n).at(-1), x=i>=0?state.logs[i]:null;
+  const last=historyOf(n).reverse().find(log=>!log.summary), x=i>=0?state.logs[i]:null;
   openBox(x?"Editar sessão":"Registrar sessão",`<b>${safe(byId(n)[1])}</b>
    <div class="grid"><label>Data<input name="date" type="date" required max="${today()}" value="${x?.date??today()}"></label>
-   <label>Minutos<input type="number" name="m" required min="0" max="1440" value="${x?.m??""}" placeholder="Ex. 25"></label>
+   <label>Minutos<input type="number" name="m" inputmode="numeric" min="0" max="1440" value="${x?.m??""}" placeholder="Opcional"></label>
    <label>Última página lida<input type="number" name="p" min="0" max="99999" value="${x?.p||""}" placeholder="${last?.p||'Opcional'}"></label>
    <label>Total da edição<input type="number" name="total" min="0" max="99999" value="${(x??last)?.total||""}" placeholder="Opcional"></label></div>
    <label>Uma ideia em suas palavras<textarea name="note" maxlength="6000" placeholder="O que ficou desta sessão?">${safe(x?.note??"")}</textarea></label>
@@ -320,7 +355,7 @@ function data(){
   <section class="box stack"><h2>Cópia privada</h2><p>Seu progresso e caderno ficam neste navegador. Exporte antes de limpar dados, trocar de dispositivo ou baixar outra versão.</p>
   <div class="actions">${btn("Exportar JSON","export","","primary")}${btn("Restaurar","restore")}</div><small>A cópia contém notas em texto aberto. Guarde-a fora do repositório público.</small></section></div>
   <section class="box stack"><h2>Controle no GitHub</h2>
-  <p>As caixas na <a href="${issue}" rel="noreferrer" target="_blank">lista pública ↗</a> podem ser marcadas no celular ou computador. Importe os livros já marcados para esta cópia, se desejar.</p>
+  <p>As caixas na <a href="${issue}" rel="noreferrer" target="_blank">lista pública</a> podem ser marcadas no celular ou computador. Importe os livros já marcados para esta cópia, se desejar.</p>
   <p>O painel só consulta a lista ao tocar no botão. Não publica dados e não desfaz conclusões locais. Títulos importados entram sem data ou revisões.</p>
   <div class="actions">${btn("Importar marcações do GitHub","github")}</div></section>`;
   one("#goal").onsubmit=e=>{e.preventDefault();state.goal=+e.currentTarget.minutes.value;save("Meta atualizada.")};
@@ -344,7 +379,7 @@ one("#file").onchange=async e=>{
 async function github(button){
   button.disabled=true;
   try{
-    const response=await fetch(issue.replace("github.com/","api.github.com/repos/"),{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(12000)});
+    const response=await fetch(issue.replace("github.com/","api.github.com/repos/"),{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function" ? AbortSignal.timeout(12000) : undefined});
     if(!response.ok)throw Error();
     const body=(await response.json()).body;
     const lines=[...body.matchAll(/^- \[([ xX])\] (\d+) · (.+)$/gm)];
@@ -360,13 +395,13 @@ function render(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
   ({hoje:home,fila:queue,caderno:notes,dados:data})[tab]();
 }
-function go(name){tab=name;modal.close();render();window.scrollTo(0,0)}
+function go(name){tab=name;closeBox();render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
   const n=Number(b.dataset.n);
   switch(b.dataset.action){
-    case "close":modal.close();break;
+    case "close":closeBox();break;
     case "clear":query=topic="";filter="Todos";limit=30;queue();break;
     case "more":limit+=50;results();break;
     case "queue":query=topic="";filter="Todos";go("fila");break;

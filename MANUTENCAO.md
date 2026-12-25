@@ -9,7 +9,7 @@ O número de ordem identifica o livro no painel e na lista pública. Mantenha os
 3. Gere e valide os arquivos na raiz do repositório. O gerador usa Python 3.9+ e a biblioteca padrão. O teste de lógica usa Node.js 20+.
 4. Atualize a contagem e a apresentação no README, se necessário. Faça o commit das fontes e dos arquivos gerados juntos.
 5. Edite o corpo da [issue de controle](https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1). Cole apenas as novas caixas no final, sem substituir marcações existentes. Use o número da primeira posição acrescentada no último comando abaixo.
-6. Baixe o painel atualizado. Restaure a cópia privada em **Dados** caso o navegador não reconheça os dados locais.
+6. Para atualizar o [painel privado](https://estante-leituras-600.longgala1024.chatgpt.site), publique o novo `index.html` em `dist/index.html` no mesmo projeto do site. Um commit no GitHub não atualiza o site automaticamente. Mantenha o mesmo endereço para preservar o acesso ao histórico do navegador. Para a versão offline, baixe o HTML atualizado e restaure sua cópia em **Dados** se necessário.
 
 ```sh
 python3 scripts/gerar.py

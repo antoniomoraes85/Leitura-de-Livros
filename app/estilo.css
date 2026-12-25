@@ -26,7 +26,7 @@ h1{font-size:clamp(32px,4.3vw,54px)}
 h2{font-size:29px}
 h3{font-size:23px}
 .small,small,footer{font-size:14px;color:var(--muted)}
-.eyebrow{font:700 11px/1.5 system-ui;letter-spacing:1.8px;text-transform:uppercase;color:var(--copper)}
+.eyebrow{font:700 12px/1.5 system-ui;letter-spacing:1.8px;text-transform:uppercase;color:var(--copper)}
 .strip,.box{background:#fffefa;border:1px solid var(--rule);border-radius:16px}
 .strip{padding:15px 25px;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:26px;margin:24px 0}
 .metric{display:flex;flex-direction:column;justify-content:center;gap:3px}
@@ -59,12 +59,15 @@ small{display:block}
 .tag{font-size:12px;color:#22584c;background:#e0eee3;border-radius:15px;padding:5px 10px;font-weight:600}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 10px}
 .tools input{flex:1;min-width:min(230px,100%)}
-.tools select{min-width:105px;flex:auto}
+.tools select{min-width:105px;flex:auto;appearance:none;padding-right:36px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23133b38' stroke-width='1.8' d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
 .stack{display:grid;gap:14px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:0}
 input,select,textarea{font-size:16px;font-weight:400;min-width:0}
 textarea{resize:vertical;min-height:96px;width:100%}
-dialog{color:var(--ink);background:var(--paper);padding:25px;border:none;border-radius:18px;width:min(535px,96vw);max-height:92dvh;overflow-wrap:anywhere}
+dialog{color:var(--ink);background:var(--paper);padding:25px;border:none;border-radius:18px;width:min(535px,96vw);max-height:92vh;max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
+dialog:not([open]){display:none}
+body.modal-open{overflow:hidden}
+body.modal-open dialog[open]{display:block;position:fixed;inset:0;margin:auto;z-index:20;height:fit-content;box-shadow:0 0 0 150vmax #0a2424aa}
 dialog::backdrop{background:#0a2424aa}
 .close{padding:6px 12px;border-radius:50%;font-size:20px}
 .note{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -77,7 +80,7 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule);flex-wrap:wrap}
 [hidden]{display:none!important}
 @media(max-width:710px){
  .bar{flex-direction:column;gap:8px;padding:12px 0}.brand{font-size:25px}
- nav{width:100%;justify-content:space-between}nav button{padding:10px 12px}
+ nav{width:100%;justify-content:space-between}nav button{padding:10px clamp(5px,2.5vw,12px)}
  main{padding:18px 0}.hero{grid-template-columns:1fr}.cover{min-height:168px}
  .book{width:96px;padding:12px 6px 8px 13px}.book b{font-size:12px}.book em{font-size:6px}
  .book:before{left:5px}.cover:before{width:205px}.cover:after{width:274px}
@@ -88,4 +91,20 @@ footer{padding:22px 0 42px;border-top:1px solid var(--rule);flex-wrap:wrap}
  .line{gap:8px;padding-inline:1px}.line b{font-size:15px}
  .small,small{font-size:13px}.section{margin:22px 0 10px}h2{font-size:24px}
  dialog{padding:18px}.flex{gap:8px}.no{font-size:13px}
+}
+
+.metric,.grid>*,.stack>*,.info>*,.tools>*{min-width:0}
+.stack{grid-template-columns:minmax(0,1fr)}
+dialog .grid{gap:12px}
+dialog form>button[type="submit"]{position:sticky;bottom:0;min-height:44px;box-shadow:0 4px 0 var(--paper)}
+@media(max-width:450px){
+ .info{padding:18px}
+ .actions button{min-height:44px}
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr}
+ .hero .actions button:first-child{grid-column:1/-1}
+ .hero .actions button{padding-inline:8px}
+ .section{gap:5px}.section .link{padding-inline:2px}
+ dialog{padding:16px}
+ dialog .stack{gap:10px}
+ dialog input,dialog textarea{width:100%;padding:9px}
 }

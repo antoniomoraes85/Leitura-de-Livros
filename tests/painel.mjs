@@ -20,8 +20,11 @@ const mocks={
     assert.equal(options.credentials,"omit");return {ok:true,json:async()=>({body:response})}
   }
 };
-const boot=()=>{
+const boot=(legacy=false)=>{
   const ctx=vm.createContext({...mocks});
+  if(legacy){
+    vm.runInContext("Array.prototype.at=Array.prototype.findLast=String.prototype.replaceAll=undefined;AbortSignal=undefined",ctx);
+  }
   vm.runInContext(src,ctx);
   return text=>vm.runInContext(text,ctx);
 };
@@ -73,4 +76,28 @@ submit();
 assert.equal(run("current()[0]"),1);
 assert.equal(run("validate(state)"),true);
 assert.equal(run("state.logs.length"),2);
-console.log("OK · sessão, persistência, conclusão, revisão, filtros, importação simulada, fim da fila, restauração e reabertura.");
+// Simular um navegador móvel sem dialog nativo e sem métodos recentes de Array.
+const classes=new Set();
+mocks.document.body={classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}};
+const modal=el("#modal");
+modal.showModal=modal.close=undefined;
+modal.setAttribute=k=>{if(k==="open")modal.open=true};
+modal.removeAttribute=k=>{if(k==="open")modal.open=false};
+run=boot(true);
+assert.match(el("#view").innerHTML,/Ivan Ilitch/);
+run('session(1)');
+assert.equal(modal.open,true);
+assert.ok(classes.has("modal-open"));
+assert.doesNotMatch(modal.innerHTML,/name="m"[^>]*required/);
+submit({date:run("today()")});
+assert.equal(run("state.logs.length"),2);
+submit({date:run("today()"),p:48});
+assert.equal(modal.open,false);
+assert.equal(classes.has("modal-open"),false);
+run=boot(true);
+assert.equal(run("state.logs[2].p"),48);
+assert.equal(run("state.logs[2].m"),0);
+assert.match(el("#view").innerHTML,/Última página lida · <b>48<\/b>/);
+await run("github({})");
+assert.equal(el("#notice").textContent,"Nenhuma nova conclusão no GitHub.");
+console.log("OK · sessão com e sem minutos, persistência, compatibilidade móvel, conclusão, revisão, filtros, importação simulada, fim da fila, restauração e reabertura.");

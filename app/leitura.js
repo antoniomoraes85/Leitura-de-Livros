@@ -4,7 +4,7 @@ const view = one("#view"), modal = one("#modal"), key = "estante.ordem.v1";
 const issue = "https://github.com/antoniomoraes85/Leitura-de-Livros/issues/1";
 const byId = n => books[n-1];
 const pad = n => String(n).padStart(3,"0");
-const safe = x => String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const safe = x => String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const fold = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,0), String(d.getDate()).padStart(2,0)].join("-");
 const today = () => iso(new Date());
@@ -12,6 +12,11 @@ const fmt = d => d.split("-").reverse().join("/");
 const validDay = d => typeof d==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d<=today() && iso(new Date(d+"T12:00:00"))===d;
 const duration = m => m>=60 ? Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"min" : m+" min";
 const btn = (text,action,n="",cls="") => `<button class="${cls}" data-action="${action}" data-n="${n}" type="button">${text}</button>`;
+// Alguns leitores de HTML no celular não implementam o elemento dialog.
+function closeBox(){
+  if(typeof modal.close==="function") modal.close();
+  else {modal.removeAttribute("open");document.body.classList.remove("modal-open")}
+}
 let tab="hoje", query="", filter="Todos", topic="", limit=30, noteQuery="", noticeTimer;
 let state={v:1,done:{},logs:[],reviews:{},goal:30};
 let saved="", writable=true;
@@ -51,13 +56,18 @@ function save(message){
   }catch{
     writable=false;warning("O armazenamento mudou em outra aba ou está indisponível. Exporte seus dados antes de fechar.");
   }
-  modal.close();render();toast(writable?message:"Alteração só nesta aba. Exporte uma cópia em Dados.");
+  closeBox();render();toast(writable?message:"Alteração só nesta aba. Exporte uma cópia em Dados.");
 }
 function openBox(title,html,submit){
   modal.innerHTML=`<form class="stack"><div class="flex"><h2 id="heading">${safe(title)}</h2>${btn("×","close","","close")}</div>${html}</form>`;
   modal.querySelector(".close").setAttribute("aria-label","Fechar");
   modal.querySelector("form").onsubmit=e=>{e.preventDefault();if(submit)submit(new FormData(e.currentTarget))};
-  if(!modal.open)modal.showModal();
+  if(typeof modal.showModal==="function"){
+    if(!modal.open)modal.showModal();
+  }else{
+    document.body.classList.add("modal-open");
+    modal.setAttribute("open","");modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+  }
   modal.scrollTop=0;
 }
 const submitBtn=t=>`<button type="submit" class="primary">${t}</button>`;
@@ -65,7 +75,7 @@ function line([n,t,a,k]){
   const tag=state.done[n]?"Lido":current()?.[0]===n?"Agora":"";
   return `<button class="line" data-action="detail" data-n="${n}"><span class="no">${pad(n)}</span>
   <span class="grow"><b>${safe(t)}</b><small>${safe(a)} · ${safe(k)}</small></span>
-  ${tag?`<span class="tag">${tag}</span>`:""}<span aria-hidden="true">›</span></button>`;
+  ${tag?`<span class="tag">${tag}</span>`:""}</button>`;
 }
 function cover(n,t,a){
   const ink=["#b4472c","#25588a","#6a465d","#88612c","#226568"][(n-1)%5];
@@ -99,7 +109,7 @@ function home(){
   let hero="<div class='box'><h1>Fila concluída</h1>Consulte o caderno e exporte seu histórico antes de ampliar a lista.</div>";
   if(active){
     const [n,t,a,k,q]=active;
-    const logs=historyOf(n).filter(x=>!x.summary),recent=logs.at(-1),page=logs.findLast(x=>x.p>0),lastTotal=page?.total||0;
+    const logs=historyOf(n).filter(x=>!x.summary),recent=logs[logs.length-1],page=logs.slice().reverse().find(x=>x.p>0),lastTotal=page?.total||0;
     const pages=page?`<div class="small">Última página lida · <b>${page.p}</b>${lastTotal?" de "+lastTotal:""}
     ${lastTotal?`<progress aria-label="Progresso no livro" value="${page.p}" max="${lastTotal}"></progress>`:""}</div>`:"";
     hero=`<article class="hero" style="border:1px solid var(--rule);border-radius:18px;background:#fffefa">
@@ -117,7 +127,7 @@ function home(){
     <div class="metric"><small>Tempo acumulado</small><strong>${duration(total)}</strong></div>
     <div class="metric"><small>Sessões</small><strong>${state.logs.filter(x=>!x.summary).length}</strong></div></section>
     ${due.length?`<div class="section"><h2>Para recordar</h2><small>${due.length} pendente(s)</small></div>`+due.slice(0,3).map(([d,n,g])=>`<article class="box stack"><b>${safe(byId(n)[1])} · ${fmt(d)}</b>${safe(byId(n)[4])}<div class="actions">${btn("Revisar de memória","review",n,"primary")}</div></article>`).join(""):""}
-    <div class="section"><h2>Na sequência</h2>${btn("Ver fila completa →","queue","","link")}</div>${next.map(line).join("")}`;
+    <div class="section"><h2>Na sequência</h2>${btn("Ver fila completa","queue","","link")}</div>${next.map(line).join("")}`;
 }
 function queue(){
   view.innerHTML=`<h1>Fila de leitura</h1><div class="tools"><input id="search" type="search" aria-label="Buscar" placeholder="Nº, título ou autor" value="${safe(query)}">
@@ -161,10 +171,10 @@ function detail(n){
     ${pos?`<small>Na sequência · ${safe(pos[1])}</small>`:""}${historyOf(n).reverse().map(noteCard).join("")}`);
 }
 function session(n,i=-1){
-  const last=historyOf(n).at(-1), x=i>=0?state.logs[i]:null;
+  const last=historyOf(n).reverse().find(log=>!log.summary), x=i>=0?state.logs[i]:null;
   openBox(x?"Editar sessão":"Registrar sessão",`<b>${safe(byId(n)[1])}</b>
    <div class="grid"><label>Data<input name="date" type="date" required max="${today()}" value="${x?.date??today()}"></label>
-   <label>Minutos<input type="number" name="m" required min="0" max="1440" value="${x?.m??""}" placeholder="Ex. 25"></label>
+   <label>Minutos<input type="number" name="m" inputmode="numeric" min="0" max="1440" value="${x?.m??""}" placeholder="Opcional"></label>
    <label>Última página lida<input type="number" name="p" min="0" max="99999" value="${x?.p||""}" placeholder="${last?.p||'Opcional'}"></label>
    <label>Total da edição<input type="number" name="total" min="0" max="99999" value="${(x??last)?.total||""}" placeholder="Opcional"></label></div>
    <label>Uma ideia em suas palavras<textarea name="note" maxlength="6000" placeholder="O que ficou desta sessão?">${safe(x?.note??"")}</textarea></label>
@@ -206,7 +216,7 @@ function data(){
   <section class="box stack"><h2>Cópia privada</h2><p>Seu progresso e caderno ficam neste navegador. Exporte antes de limpar dados, trocar de dispositivo ou baixar outra versão.</p>
   <div class="actions">${btn("Exportar JSON","export","","primary")}${btn("Restaurar","restore")}</div><small>A cópia contém notas em texto aberto. Guarde-a fora do repositório público.</small></section></div>
   <section class="box stack"><h2>Controle no GitHub</h2>
-  <p>As caixas na <a href="${issue}" rel="noreferrer" target="_blank">lista pública ↗</a> podem ser marcadas no celular ou computador. Importe os livros já marcados para esta cópia, se desejar.</p>
+  <p>As caixas na <a href="${issue}" rel="noreferrer" target="_blank">lista pública</a> podem ser marcadas no celular ou computador. Importe os livros já marcados para esta cópia, se desejar.</p>
   <p>O painel só consulta a lista ao tocar no botão. Não publica dados e não desfaz conclusões locais. Títulos importados entram sem data ou revisões.</p>
   <div class="actions">${btn("Importar marcações do GitHub","github")}</div></section>`;
   one("#goal").onsubmit=e=>{e.preventDefault();state.goal=+e.currentTarget.minutes.value;save("Meta atualizada.")};
@@ -230,7 +240,7 @@ one("#file").onchange=async e=>{
 async function github(button){
   button.disabled=true;
   try{
-    const response=await fetch(issue.replace("github.com/","api.github.com/repos/"),{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(12000)});
+    const response=await fetch(issue.replace("github.com/","api.github.com/repos/"),{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function" ? AbortSignal.timeout(12000) : undefined});
     if(!response.ok)throw Error();
     const body=(await response.json()).body;
     const lines=[...body.matchAll(/^- \[([ xX])\] (\d+) · (.+)$/gm)];
@@ -246,13 +256,13 @@ function render(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
   ({hoje:home,fila:queue,caderno:notes,dados:data})[tab]();
 }
-function go(name){tab=name;modal.close();render();window.scrollTo(0,0)}
+function go(name){tab=name;closeBox();render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
   const n=Number(b.dataset.n);
   switch(b.dataset.action){
-    case "close":modal.close();break;
+    case "close":closeBox();break;
     case "clear":query=topic="";filter="Todos";limit=30;queue();break;
     case "more":limit+=50;results();break;
     case "queue":query=topic="";filter="Todos";go("fila");break;
